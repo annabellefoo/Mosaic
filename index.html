@@ -9,14 +9,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Cousine&family=Inter:wght@400;500&family=Noto+Serif&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body data-screen="loader1">
+<body data-screen="loader">
 
   <!-- Terminal background (blurred blue glow from the design) -->
   <div class="terminal-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
   <!-- Fixed header: logo, nav pill, initials -->
   <header class="ui ui-header" id="header">
-    <a class="logo" href="#base" aria-label="Mosaic home">
+    <a class="logo" href="#intro" aria-label="Replay intro">
       <svg width="42" height="42" viewBox="0 0 42 42" fill="#fff" aria-hidden="true">
         <rect x="0" y="0" width="10.227" height="22.974"/>
         <g transform="translate(24.51 17.5) rotate(-135) scale(1,-1) translate(-6.223 -13.98)">
@@ -33,19 +33,18 @@
     <div class="initials">AF</div>
   </header>
 
-  <!-- Screen: Loading 1 -->
-  <section class="screen" id="loader1">
+  <!-- Screen: Loading (type your word, press Enter) -->
+  <section class="screen" id="loader">
     <div class="stage fill">
-      <p class="loader-text">the year in one word</p>
-      <div class="loader-bar"></div>
+      <p class="loader-text" id="loader-prompt">the year in one word</p>
+      <div class="loader-bar" id="loader-bar"></div>
+      <div class="typed-row" id="typed-row" hidden>
+        <span class="typed" id="typed"></span><span class="caret"></span>
+      </div>
     </div>
-  </section>
-
-  <!-- Screen: Loading 2 -->
-  <section class="screen" id="loader2">
-    <div class="stage fill">
-      <p class="loader-mosaic">mosaic</p>
-    </div>
+    <input class="typing-input" id="typing-input" type="text" maxlength="24"
+           autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+           aria-label="The year in one word">
   </section>
 
   <!-- Screen: Base (welcome) -->

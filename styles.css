@@ -22,8 +22,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* ---------- Screens ---------- */
 .screen { display: none; position: relative; width: 100vw; overflow: hidden; }
-body[data-screen="loader1"] #loader1,
-body[data-screen="loader2"] #loader2,
+body[data-screen="loader"] #loader,
 body[data-screen="base"] #base,
 body[data-screen="terminal"] #terminal { display: block; animation: screen-in .5s ease both; }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
@@ -92,14 +91,29 @@ body[data-screen="terminal"] .ui-switch { display: flex; }
   position: absolute; left: 50%; top: calc(50% - 24px); transform: translateX(-50%);
   font-size: 32px; line-height: 1.5; letter-spacing: -1.6px; white-space: nowrap;
 }
+/* giant blinking cursor (the grey bar from the design) */
 .loader-bar {
   position: absolute; left: 94px; top: 50%; width: 14px; height: 910px; margin-top: -455px;
-  background: #d9d9d9; animation: bar-slide 2s cubic-bezier(.65,0,.35,1) both;
+  background: #d9d9d9; animation: blink 1.06s steps(1) infinite;
 }
-@keyframes bar-slide { from { transform: translateX(0); } to { transform: translateX(1698px); } }
-.loader-mosaic {
-  position: absolute; left: 954px; top: calc(50% - 410px); transform: translateX(-50%);
-  font-size: 546.88px; line-height: 820px; letter-spacing: -27.344px; white-space: nowrap;
+@keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
+
+/* the word being typed, shown very large */
+.typed-row {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; white-space: nowrap;
+  font-size: 546.88px; /* script.js shrinks this when the word gets long */
+}
+.typed-row[hidden] { display: none; }
+.typed { font-size: 1em; line-height: 1.5; letter-spacing: -0.05em; }
+.caret {
+  width: 0.0256em; height: 1.66em; margin-left: 0.03em; flex: none;
+  background: #d9d9d9; animation: blink 1.06s steps(1) infinite;
+}
+/* the real text box is invisible; it only catches what you type */
+.typing-input {
+  position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0;
+  font-size: 16px; pointer-events: none;
 }
 
 /* ---------- Base (welcome) ---------- */

@@ -169,8 +169,49 @@
 
   /* ---------- Routing ---------- */
   var body = document.body;
-  var timers = [];
-  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  /* ---------- Loading screen: type a word live, press Enter ---------- */
+  var input = document.getElementById("typing-input");
+  var prompt = document.getElementById("loader-prompt");
+  var bar = document.getElementById("loader-bar");
+  var row = document.getElementById("typed-row");
+  var typed = document.getElementById("typed");
+  var MAX_W = 1720; // widest the word may be, in design px
+
+  function renderTyped() {
+    var text = input.value;
+    var has = text.length > 0;
+    prompt.hidden = has;
+    bar.hidden = has;
+    row.hidden = !has;
+    if (!has) return;
+    typed.textContent = text;
+    row.style.fontSize = "546.88px";
+    var w = row.getBoundingClientRect().width / (parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1);
+    if (w > MAX_W) row.style.fontSize = (546.88 * MAX_W / w) + "px";
+  }
+  function focusInput() { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
+
+  input.addEventListener("input", renderTyped);
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (location.hash === "#base") { show("base"); } else { location.hash = "#base"; }
+    }
+  });
+  // keep the keyboard attached to the loading screen
+  document.addEventListener("click", function () {
+    if (body.dataset.screen === "loader") focusInput();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (body.dataset.screen === "loader" && document.activeElement !== input &&
+        !e.metaKey && !e.ctrlKey && !e.altKey) { focusInput(); }
+  });
+  function resetLoader() {
+    input.value = "";
+    renderTyped();
+    focusInput();
+  }
 
   function setNav(name) {
     document.querySelectorAll("[data-nav]").forEach(function (a) {
@@ -189,29 +230,23 @@
     window.scrollTo(0, 0);
   }
 
+  var firstLoad = true;
   function route() {
-    clearTimers();
     var h = (location.hash || "").replace("#", "");
-    if (h === "terminal" || h === "terminal/cards") {
+    var startIntro = h === "intro" || (firstLoad && (h === "" || h === "base"));
+    firstLoad = false;
+    if (startIntro) {
+      // every refresh, and the top-left logo, starts the typing intro
+      show("loader");
+      resetLoader();
+    } else if (h === "terminal" || h === "terminal/cards") {
       setView(h === "terminal/cards" ? "cards" : (tstage.dataset.view || "timeline"));
       show("terminal");
-    } else if (h === "base") {
-      show("base");
     } else {
-      // intro: loader 1 -> loader 2 -> base
-      show("loader1");
-      timers.push(setTimeout(function () { show("loader2"); }, 2300));
-      timers.push(setTimeout(function () {
-        history.replaceState(null, "", "#base");
-        show("base");
-      }, 3900));
+      show("base");
     }
   }
   window.addEventListener("hashchange", route);
-  // click anywhere during the intro to skip it
-  document.addEventListener("click", function () {
-    if (body.dataset.screen.indexOf("loader") === 0) { location.hash = "#base"; }
-  });
 
   document.querySelectorAll(".switch-btn").forEach(function (b) {
     b.addEventListener("click", function () {
