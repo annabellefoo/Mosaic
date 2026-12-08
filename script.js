@@ -235,11 +235,11 @@
       b.classList.toggle("active", b.dataset.view === v);
     });
   }
-  // the landing video only plays while the landing page is on screen (saves the browser work)
+  // the video only plays while the typing (loading) screen is on screen (saves the browser work)
   var bgVideo = document.getElementById("bg-video");
   function syncVideo(screen) {
     if (!bgVideo) return;
-    if (screen === "base") {
+    if (screen === "loader") {
       var p = bgVideo.play();
       if (p && p.catch) p.catch(function () {});
     } else {

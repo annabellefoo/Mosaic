@@ -36,6 +36,8 @@
   <!-- Screen: Loading (type your word, press Enter) -->
   <section class="screen" id="loader">
     <div class="stage fill">
+      <video class="bg-video" id="bg-video" src="images/landing.mp4" poster="images/landing-poster.jpg"
+             muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <p class="loader-text" id="loader-prompt">the year in one word</p>
       <div class="loader-bar" id="loader-bar" hidden></div>
       <div class="typed-row" id="typed-row" hidden>
@@ -50,8 +52,6 @@
   <!-- Screen: Base (welcome) -->
   <section class="screen" id="base">
     <div class="stage fill">
-      <video class="bg-video" id="bg-video" src="images/landing.mp4" poster="images/landing-poster.jpg"
-             muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <div class="ring" id="ring"></div>
       <div class="welcome">
         <div class="welcome-copy">
