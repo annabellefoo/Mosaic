@@ -93,21 +93,21 @@ body[data-screen="terminal"] .ui-switch { display: flex; }
 }
 /* giant blinking cursor (the grey bar from the design) */
 .loader-bar {
-  position: absolute; left: 94px; top: 50%; width: 14px; height: 910px; margin-top: -455px;
+  position: absolute; left: 94px; top: 50%; width: 6px; height: 910px; margin-top: -455px;
   background: #d9d9d9; animation: blink 1.06s steps(1) infinite;
 }
 @keyframes blink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
 
 /* the word being typed, shown very large */
 .typed-row {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  position: absolute; left: 94px; top: 50%; transform: translateY(-50%); /* starts where the cursor sits */
   display: flex; align-items: center; white-space: nowrap;
   font-size: 546.88px; /* script.js shrinks this when the word gets long */
 }
 .typed-row[hidden] { display: none; }
 .typed { font-size: 1em; line-height: 1.5; letter-spacing: -0.05em; }
 .caret {
-  width: 0.0256em; height: 1.66em; margin-left: 0.03em; flex: none;
+  width: 0.011em; height: 1.66em; margin-left: 0.03em; flex: none;
   background: #d9d9d9; animation: blink 1.06s steps(1) infinite;
 }
 /* the real text box is invisible; it only catches what you type */

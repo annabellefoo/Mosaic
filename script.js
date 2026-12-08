@@ -176,13 +176,14 @@
   var bar = document.getElementById("loader-bar");
   var row = document.getElementById("typed-row");
   var typed = document.getElementById("typed");
-  var MAX_W = 1720; // widest the word may be, in design px
+  var MAX_W = 1730; // widest the word may be, in design px (it starts at the cursor, x = 94)
+  var cursorOn = false; // the cursor only appears after the first Enter
 
   function renderTyped() {
     var text = input.value;
     var has = text.length > 0;
     prompt.hidden = has;
-    bar.hidden = has;
+    bar.hidden = has || !cursorOn;
     row.hidden = !has;
     if (!has) return;
     typed.textContent = text;
@@ -192,11 +193,20 @@
   }
   function focusInput() { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
 
-  input.addEventListener("input", renderTyped);
+  input.addEventListener("input", function () {
+    if (!cursorOn) { input.value = ""; } // nothing is typed until the cursor has appeared
+    renderTyped();
+  });
   input.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      if (location.hash === "#base") { show("base"); } else { location.hash = "#base"; }
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (!cursorOn) {                    // 1st Enter: the cursor appears
+      cursorOn = true;
+      renderTyped();
+    } else if (location.hash === "#base") {  // 2nd Enter: land on Mosaic
+      show("base");
+    } else {
+      location.hash = "#base";
     }
   });
   // keep the keyboard attached to the loading screen
@@ -208,6 +218,7 @@
         !e.metaKey && !e.ctrlKey && !e.altKey) { focusInput(); }
   });
   function resetLoader() {
+    cursorOn = false;
     input.value = "";
     renderTyped();
     focusInput();
