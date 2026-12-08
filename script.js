@@ -178,6 +178,7 @@
   var typed = document.getElementById("typed");
   var MAX_W = 1730; // widest the word may be, in design px (it starts at the cursor, x = 94)
   var cursorOn = false; // the cursor only appears after the first Enter
+  var TYPED_SIZE = 538.88; // typed word size in design px (was 546.88, now 8 smaller)
 
   function renderTyped() {
     var text = input.value;
@@ -187,9 +188,9 @@
     row.hidden = !has;
     if (!has) return;
     typed.textContent = text;
-    row.style.fontSize = "546.88px";
+    row.style.fontSize = TYPED_SIZE + "px";
     var w = row.getBoundingClientRect().width / (parseFloat(getComputedStyle(root).getPropertyValue("--k")) || 1);
-    if (w > MAX_W) row.style.fontSize = (546.88 * MAX_W / w) + "px";
+    if (w > MAX_W) row.style.fontSize = (TYPED_SIZE * MAX_W / w) + "px";
   }
   function focusInput() { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }
 

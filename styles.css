@@ -102,12 +102,12 @@ body[data-screen="terminal"] .ui-switch { display: flex; }
 .typed-row {
   position: absolute; left: 94px; top: 50%; transform: translateY(-50%); /* starts where the cursor sits */
   display: flex; align-items: center; white-space: nowrap;
-  font-size: 546.88px; /* script.js shrinks this when the word gets long */
+  font-size: 538.88px; /* script.js shrinks this when the word gets long */
 }
 .typed-row[hidden] { display: none; }
-.typed { font-size: 1em; line-height: 1.5; letter-spacing: -0.05em; }
+.typed { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; font-weight: 400; font-size: 1em; line-height: 1.5; letter-spacing: -0.05em; }
 .caret {
-  width: 0.011em; height: 1.66em; margin-left: 0.03em; flex: none;
+  width: 0.0111em; height: 1.685em; margin-left: 0.03em; flex: none; /* same 6px x ~908px cursor as before */
   background: #d9d9d9; animation: blink 1.06s steps(1) infinite;
 }
 /* the real text box is invisible; it only catches what you type */
