@@ -237,15 +237,37 @@
   }
   // the video only plays while the typing (loading) screen is on screen (saves the browser work)
   var bgVideo = document.getElementById("bg-video");
+  function tryPlay() {
+    var p = bgVideo.play();
+    if (p && p.catch) p.catch(function () {});
+  }
   function syncVideo(screen) {
     if (!bgVideo) return;
-    if (screen === "loader") {
-      var p = bgVideo.play();
-      if (p && p.catch) p.catch(function () {});
-    } else {
-      bgVideo.pause();
-    }
+    if (screen === "loader") { tryPlay(); } else { bgVideo.pause(); }
   }
+  if (bgVideo) {
+    bgVideo.muted = true;              // muted videos are allowed to start by themselves
+    bgVideo.defaultMuted = true;
+    // if the browser held the video back, start it the moment it can (data ready, tab visible, first touch/key)
+    function nudge() { if (body.dataset.screen === "loader" && bgVideo.paused) tryPlay(); }
+    ["loadeddata", "canplay", "canplaythrough", "pause"].forEach(function (ev) { bgVideo.addEventListener(ev, nudge); });
+    ["pointerdown", "keydown", "touchstart"].forEach(function (ev) { document.addEventListener(ev, nudge, { passive: true, capture: true }); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) nudge(); });
+  }
+
+  // film-grain texture, drawn once on the fly (no image file needed)
+  (function makeGrain() {
+    var c = document.createElement("canvas"), n = 160;
+    c.width = c.height = n;
+    var g = c.getContext("2d"), img = g.createImageData(n, n), d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var v = Math.random() < 0.5 ? 0 : 255;
+      d[i] = d[i + 1] = d[i + 2] = v;
+      d[i + 3] = Math.random() * 46; // low opacity = "slightly" grainy
+    }
+    g.putImageData(img, 0, 0);
+    root.style.setProperty("--grain", "url(" + c.toDataURL("image/png") + ")");
+  })();
   function show(screen) {
     body.dataset.screen = screen;
     syncVideo(screen);

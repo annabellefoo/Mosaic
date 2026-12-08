@@ -138,6 +138,43 @@ body[data-screen="terminal"] .ui-switch { display: flex; }
   object-fit: cover; background: #000; pointer-events: none;
 }
 
+/* Grain + VHS screen effect. Fixed to the real screen (not scaled) so the grain stays crisp. */
+.vhs { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; display: none; }
+body[data-screen="loader"] .vhs { display: block; }
+.vhs-grain {
+  position: absolute; left: -200px; top: -200px; width: calc(100% + 400px); height: calc(100% + 400px);
+  background-image: var(--grain); background-size: 160px 160px; opacity: .85;
+  animation: grain .8s steps(1) infinite; will-change: transform;
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  12%  { transform: translate(-60px, 38px); }
+  25%  { transform: translate(34px, -72px); }
+  37%  { transform: translate(-110px, -20px); }
+  50%  { transform: translate(72px, 96px); }
+  62%  { transform: translate(-28px, 60px); }
+  75%  { transform: translate(120px, -44px); }
+  87%  { transform: translate(-84px, 112px); }
+}
+.vhs-lines {
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,.14) 0, rgba(0,0,0,.14) 1px, transparent 1px, transparent 3px);
+}
+.vhs-band { /* a soft light bar that slowly rolls down the screen, like VHS tracking */
+  position: absolute; left: 0; right: 0; top: -24vh; height: 22vh;
+  background: linear-gradient(to bottom, transparent, rgba(255,255,255,.04) 50%, transparent);
+  animation: vhs-roll 8s linear infinite; will-change: transform;
+}
+@keyframes vhs-roll { to { transform: translateY(150vh); } }
+.vhs-flicker { position: absolute; inset: 0; background: #000; opacity: 0; animation: vhs-flicker 4.6s linear infinite; }
+@keyframes vhs-flicker {
+  0%, 100% { opacity: 0; } 8% { opacity: .05; } 9% { opacity: 0; }
+  52% { opacity: .03; } 54% { opacity: 0; } 80% { opacity: .06; } 81% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vhs-grain, .vhs-band, .vhs-flicker { animation: none; }
+}
+
 /* Ring of tiles — rotates one full turn every 30s, like the design */
 .ring {
   position: absolute; left: 960px; bottom: -16.7px; width: 0; height: 0;

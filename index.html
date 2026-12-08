@@ -37,7 +37,7 @@
   <section class="screen" id="loader">
     <div class="stage fill">
       <video class="bg-video" id="bg-video" src="images/landing.mp4" poster="images/landing-poster.jpg"
-             muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+             autoplay muted loop playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
       <p class="loader-text" id="loader-prompt">the year in one word</p>
       <div class="loader-bar" id="loader-bar" hidden></div>
       <div class="typed-row" id="typed-row" hidden>
@@ -84,6 +84,14 @@
     <button class="switch-btn" data-view="cards" aria-label="Card view">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z"/></svg>
     </button>
+  </div>
+
+  <!-- Grain + subtle VHS screen effect (loading screen only) -->
+  <div class="vhs" aria-hidden="true">
+    <div class="vhs-grain"></div>
+    <div class="vhs-lines"></div>
+    <div class="vhs-band"></div>
+    <div class="vhs-flicker"></div>
   </div>
 
   <script src="script.js"></script>
