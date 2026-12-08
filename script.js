@@ -1,0 +1,225 @@
+(function () {
+  "use strict";
+
+  /* ---------- Data (copied from the Figma design) ---------- */
+  var CATS = {
+    maintenance: "Maintenance",
+    pitch: "Pitch Work",
+    uiux: "UI/UX",
+    edm: "EDM"
+  };
+
+  // left/top/width are the pill positions on the 1920px-wide timeline artboard.
+  var PROJECTS = [
+    { id: "capella",   name: "Capella Hotels & Resorts", short: "Capella Hotels and Resorts", cat: "maintenance", date: "MAY – DEC 2025", img: "images/project-capella.jpg",   bar: { l: 232.8, t: 1033.3, w: 848 } },
+    { id: "ethical",   name: "Australian Ethical Super", short: "Australian Ethical Super",   cat: "pitch",       date: "OCT 2025",           img: "images/project-ethical.jpg",   bar: { l: 854.2, t: 1131.3, w: 190 } },
+    { id: "eightcap",  name: "Eightcap",                 short: "Eightcap",                   cat: "uiux",        date: "NOV - FEB 2026",     img: "images/project-eightcap.jpg",  bar: { l: 958.5, t: 1224.3, w: 386 } },
+    { id: "nissan",    name: "Nissan",                   short: "Nissan",                     cat: "edm",         date: "JAN 2026",           img: "images/project-nissan.jpg",    bar: { l: 1200.8, t: 1320.3, w: 99 } },
+    { id: "helium",    name: "KFC Helium + Loyalty",     short: "KFC Helium + Loyalty",       cat: "uiux",        date: "FEB - JUL",          img: "images/project-helium.jpg",    bar: { l: 1342.1, t: 1417.6, w: 349 } },
+    { id: "armadillo", name: "Armadillo",                short: "Armadillo",                  cat: "pitch",       date: "OCT 2025",           img: "images/project-armadillo.jpg", bar: { l: 854.2, t: 1086.3, w: 118 } },
+    { id: "shaver",    name: "Shaver Shop",              short: "Shaver Shop",                cat: "pitch",       date: "NOV - FEB 2026",     img: "images/project-shaver.jpg",    bar: { l: 853.1, t: 1176.1, w: 137 } },
+    { id: "spotlight", name: "Spotlight",                short: "Spotlight",                  cat: "edm",         date: "JAN 2026",           img: "images/project-spotlight.jpg", bar: { l: 1198.5, t: 1272.3, w: 126 } },
+    { id: "kwench",    name: "KFC Kwench Microsite",     short: "KFC Kwench",                 cat: "uiux",        date: "JAN - MAR 2026",     img: "images/project-kwench.jpg",    bar: { l: 1318.6, t: 1368.9, w: 245 } }
+  ];
+  var byId = {};
+  PROJECTS.forEach(function (p) { byId[p.id] = p; });
+
+  // Welcome ring: 18 tiles. rot = the tile's own rotation in the design; s = its bounding box.
+  var TILES = [
+    { rot: -9.42,   s: 184.03 }, { rot: 10.57,   s: 186.64 }, { rot: 30.62,  s: 219.19 },
+    { rot: 50.51,   s: 225.23 }, { rot: 70,      s: 205.07 }, { rot: 89.92,  s: 160.22 },
+    { rot: 110,     s: 205.08 }, { rot: 129.85,  s: 225.36 }, { rot: 149.86, s: 218.71 },
+    { rot: 170.14,  s: 185.03 }, { rot: -169.85, s: 185.69 }, { rot: -150,   s: 218.56 },
+    { rot: -129.92, s: 225.39 }, { rot: -109.56, s: 204.33 }, { rot: -89.65, s: 160.98 },
+    { rot: -69.58,  s: 205.77 }, { rot: -49.73,  s: 225.5, yellow: true }, { rot: -29.48, s: 218.03 }
+  ];
+
+  var MONTHS = ["MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC", "JAN", "FEB", "MAR", "APR", "MAY"];
+
+  /* ---------- Helpers ---------- */
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+  /* ---------- Build: ring ---------- */
+  var ring = document.getElementById("ring");
+  TILES.forEach(function (t, i) {
+    var pos = -10 + 20 * i;
+    var n = el("div", "tile" + (t.yellow ? " yellow" : ""));
+    n.style.setProperty("--pos", pos);
+    n.style.setProperty("--rot", t.rot);
+    n.style.setProperty("--s", t.s);
+    n.appendChild(el("div", "mint"));
+    var img = new Image();
+    img.alt = "";
+    img.onload = function () { n.classList.add("has-img"); };
+    img.onerror = function () { img.remove(); };
+    img.src = "images/tile-" + String(i + 1).padStart(2, "0") + ".png";
+    n.appendChild(img);
+    ring.appendChild(n);
+  });
+
+  /* ---------- Build: legend ---------- */
+  var legend = document.getElementById("legend");
+  Object.keys(CATS).forEach(function (k) {
+    var c = el("div", "chip cat-" + k, '<span class="dot"></span>' + CATS[k]);
+    c.dataset.legend = k;
+    legend.appendChild(c);
+  });
+  var tstage = document.getElementById("terminal-stage");
+  legend.addEventListener("mouseover", function (e) {
+    var c = e.target.closest("[data-legend]");
+    if (!c) return;
+    tstage.classList.add("filtering");
+    tstage.querySelectorAll("[data-cat]").forEach(function (n) {
+      n.classList.toggle("match", n.dataset.cat === c.dataset.legend);
+    });
+  });
+  legend.addEventListener("mouseleave", function () { tstage.classList.remove("filtering"); });
+
+  /* ---------- Build: timeline view ---------- */
+  var tl = document.getElementById("view-timeline");
+  var X0 = 238.3, STEP = 120.23;
+  MONTHS.forEach(function (m, i) {
+    var x = X0 + i * STEP;
+    var g = el("div", "gridline" + (i === 0 || i === 8 || i === 12 ? " edge" : ""));
+    g.style.left = x + "px";
+    tl.appendChild(g);
+  });
+  tl.appendChild(el("div", "axis"));
+  MONTHS.forEach(function (m, i) {
+    var d = el("div", "month" + (i === 12 ? " last" : ""), "<i></i><span>" + m + "</span>");
+    d.style.left = X0 + i * STEP + "px";
+    tl.appendChild(d);
+  });
+  [["2025", 0], ["2026", 8]].forEach(function (y) {
+    var d = el("div", "year", "<span>" + y[0] + "</span>");
+    d.style.left = X0 + y[1] * STEP - 2 + "px";
+    tl.appendChild(d);
+  });
+  PROJECTS.forEach(function (p) {
+    var b = el("div", "bar cat-" + p.cat, '<span class="dot"></span>' + esc(p.short));
+    b.dataset.cat = p.cat;
+    b.style.left = p.bar.l + "px";
+    b.style.top = p.bar.t + "px";
+    b.style.minWidth = p.bar.w + "px";
+    tl.appendChild(b);
+  });
+
+  /* ---------- Build: cards view ---------- */
+  var cv = document.getElementById("view-cards");
+  var ROW1 = ["capella", "ethical", "eightcap", "nissan", "helium"];
+  var ROW2 = ["armadillo", "shaver", "spotlight", "kwench"];
+  var W = 202, H = 269, GAP = 140;
+  var R1X = 175, R1Y = 800.3, R2X = 392, R2Y = 1160.8;
+
+  // dotted connectors drawn first so they sit behind the cards
+  var NS = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "links");
+  svg.setAttribute("viewBox", "0 0 1920 1750");
+  function link(x1, y1, x2, y2) {
+    var p = document.createElementNS(NS, "path");
+    var my = (y1 + y2) / 2;
+    p.setAttribute("d", "M" + x1 + " " + y1 + " C" + x1 + " " + my + " " + x2 + " " + my + " " + x2 + " " + y2);
+    svg.appendChild(p);
+  }
+  ROW1.forEach(function (id, i) {
+    var x1 = R1X + i * (W + GAP);
+    if (ROW2[i]) { link(x1 + W * 0.85, R1Y + H, R2X + i * (W + GAP), R2Y); }           // down to the next row
+    if (i > 0)   { link(R2X + (i - 1) * (W + GAP) + W * 0.8, R2Y, x1 + W * 0.25, R1Y + H); } // back up
+  });
+  cv.appendChild(svg);
+
+  function card(p, x, y) {
+    var c = el("button", "card cat-" + p.cat);
+    c.dataset.cat = p.cat;
+    c.style.left = x + "px";
+    c.style.top = y + "px";
+    c.type = "button";
+    c.innerHTML =
+      '<div class="card-img"></div>' +
+      '<div class="card-body">' +
+      '<div class="card-tag"><span class="dot"></span>' + CATS[p.cat] + "</div>" +
+      '<div class="card-title">' + esc(p.name) + "</div>" +
+      '<div class="card-date">' + p.date + "</div></div>";
+    var img = new Image();
+    img.alt = "";
+    img.onerror = function () { img.remove(); };
+    img.src = p.img;
+    c.firstChild.appendChild(img);
+    cv.appendChild(c);
+  }
+  ROW1.forEach(function (id, i) { card(byId[id], R1X + i * (W + GAP), R1Y); });
+  ROW2.forEach(function (id, i) { card(byId[id], R2X + i * (W + GAP), R2Y); });
+
+  /* ---------- Scaling: every screen is designed at 1920px wide ---------- */
+  var root = document.documentElement;
+  function fit() {
+    var k = window.innerWidth / 1920;
+    root.style.setProperty("--k", k);
+    root.style.setProperty("--stage-h", Math.max(1080, window.innerHeight / k));
+  }
+  window.addEventListener("resize", fit);
+  fit();
+
+  /* ---------- Routing ---------- */
+  var body = document.body;
+  var timers = [];
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function setNav(name) {
+    document.querySelectorAll("[data-nav]").forEach(function (a) {
+      a.classList.toggle("active", a.dataset.nav === name);
+    });
+  }
+  function setView(v) {
+    tstage.dataset.view = v;
+    document.querySelectorAll(".switch-btn").forEach(function (b) {
+      b.classList.toggle("active", b.dataset.view === v);
+    });
+  }
+  function show(screen) {
+    body.dataset.screen = screen;
+    setNav(screen);
+    window.scrollTo(0, 0);
+  }
+
+  function route() {
+    clearTimers();
+    var h = (location.hash || "").replace("#", "");
+    if (h === "terminal" || h === "terminal/cards") {
+      setView(h === "terminal/cards" ? "cards" : (tstage.dataset.view || "timeline"));
+      show("terminal");
+    } else if (h === "base") {
+      show("base");
+    } else {
+      // intro: loader 1 -> loader 2 -> base
+      show("loader1");
+      timers.push(setTimeout(function () { show("loader2"); }, 2300));
+      timers.push(setTimeout(function () {
+        history.replaceState(null, "", "#base");
+        show("base");
+      }, 3900));
+    }
+  }
+  window.addEventListener("hashchange", route);
+  // click anywhere during the intro to skip it
+  document.addEventListener("click", function () {
+    if (body.dataset.screen.indexOf("loader") === 0) { location.hash = "#base"; }
+  });
+
+  document.querySelectorAll(".switch-btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      history.replaceState(null, "", b.dataset.view === "cards" ? "#terminal/cards" : "#terminal");
+      setView(b.dataset.view);
+    });
+  });
+
+  setView("timeline");
+  route();
+})();
