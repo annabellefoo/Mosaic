@@ -590,7 +590,16 @@
     g.putImageData(img, 0, 0);
     root.style.setProperty("--grain", "url(" + c.toDataURL("image/png") + ")");
   })();
+  var introTimer = 0;
   function show(screen) {
+    // arriving on Canvas straight from the typing intro: the top nav waits for the ring to finish its entrance
+    clearTimeout(introTimer);
+    if (screen === "base" && body.dataset.screen === "loader") {
+      body.classList.add("from-loader");
+      introTimer = setTimeout(function () { body.classList.remove("from-loader"); }, 5200);
+    } else {
+      body.classList.remove("from-loader");
+    }
     body.dataset.screen = screen;
     syncVideo(screen);
     setNav(screen);
