@@ -393,7 +393,10 @@
     lcards.push({ card: card, soft: soft });
   });
 
-  function cruxRender() {
+  var cruxIntro = null;   // null = finished; otherwise {t0}
+  function eo(x) { return 1 - Math.pow(1 - x, 4); }                       // ease-out
+  function eb(x) { var c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } // soft overshoot
+  function cruxRender(now) {
     for (var i = 0; i < N; i++) {
       var d = i - cruxA;
       d = d - N * Math.round(d / N);            // shortest way round the ring: -3 .. 3
@@ -401,11 +404,34 @@
       if (ad > 2.3) { o.card.style.visibility = "hidden"; continue; }
       o.card.style.visibility = "visible";
       var th = d * STEP;
-      o.card.style.transform = "translate(" + (RAD * Math.sin(th)).toFixed(2) + "px," + (RAD * (1 - Math.cos(th))).toFixed(2) + "px)";
+      var x = RAD * Math.sin(th), y = RAD * (1 - Math.cos(th)), rot = 0, sc = 1, op = 1, bl = 0;
+      if (cruxIntro) {
+        // sides arrive first, from far off-screen and tilted; the cover drops in last
+        var delay = ad < 0.5 ? 450 : (d < 0 ? 0 : 150), dur = ad < 0.5 ? 1100 : 1000;
+        var p = Math.max(0, Math.min(1, (now - cruxIntro.t0 - delay) / dur));
+        var q = ad < 0.5 ? eb(p) : eo(p), r = 1 - q;
+        if (ad < 0.5) { y += r * 700; sc = 1 - r * 0.45; rot = r * -8; }
+        else { x += (d < 0 ? -1 : 1) * r * 1300; y += r * 260; rot = (d < 0 ? -1 : 1) * r * 24; }
+        op = Math.min(1, p * 3); bl = (1 - Math.min(1, p * 1.5)) * 18;
+      }
+      o.card.style.transform = "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
+      o.card.style.opacity = op.toFixed(3);
+      o.card.style.filter = bl > 0.1 ? "blur(" + bl.toFixed(1) + "px)" : "none";
       var t = Math.min(1, ad); t = t * t * (3 - 2 * t);
       o.soft.style.opacity = t.toFixed(3);
       o.card.style.zIndex = String(10 - Math.round(ad * 2));
     }
+  }
+  function cruxPlayIntro() {
+    cancelAnimationFrame(cruxRaf);
+    cruxA = cruxTarget = 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { cruxIntro = null; cruxRender(); return; }
+    cruxIntro = { t0: performance.now() };
+    (function frame(now) {
+      cruxRender(now);
+      if (now - cruxIntro.t0 < 1700) cruxRaf = requestAnimationFrame(frame);
+      else { cruxIntro = null; cruxRender(); }
+    })(cruxIntro.t0);
   }
   function cruxGo(dir) {
     cruxTarget += dir;
@@ -416,19 +442,15 @@
       var p = dur ? Math.min(1, (now - t0) / dur) : 1;
       var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // ease in-out
       cruxA = from + (to - from) * e;
-      cruxRender();
+      cruxRender(now);
       if (p < 1) cruxRaf = requestAnimationFrame(frame);
       else { cruxA = cruxTarget = ((to % N) + N) % N; cruxRender(); }
     })(t0);
   }
-  function cruxReset() {
-    cancelAnimationFrame(cruxRaf);
-    cruxA = cruxTarget = 0;
-    cruxRender();
-  }
-  cruxStage.addEventListener("click", function () { cruxGo(1); });
+  function cruxReset() { cruxPlayIntro(); }
+  cruxStage.addEventListener("click", function () { if (!cruxIntro) cruxGo(1); });
   window.addEventListener("keydown", function (e) {
-    if (body.dataset.screen !== "crux" || (modalEl && !modalEl.hidden)) return;
+    if (body.dataset.screen !== "crux" || cruxIntro || (modalEl && !modalEl.hidden)) return;
     if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") { e.preventDefault(); cruxGo(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); cruxGo(-1); }
   });
