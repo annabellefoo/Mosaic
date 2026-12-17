@@ -364,6 +364,7 @@
       f.appendChild(el("div", "lcover-a", "THE LEARNINGS"));
       f.appendChild(el("div", "lcover-b", "OF A CREATIVE"));
       f.appendChild(el("div", "lcover-s", "[What makes creating worthwhile?]"));
+      tagWords(f);
       return f;
     }
     f.appendChild(el("div", "lpill", String(c.n)));
