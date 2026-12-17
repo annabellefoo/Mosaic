@@ -24,6 +24,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .screen { display: none; position: relative; width: 100vw; overflow: hidden; }
 body[data-screen="loader"] #loader,
 body[data-screen="base"] #base,
+body[data-screen="crux"] #crux,
 body[data-screen="terminal"] #terminal { display: block; animation: screen-in .5s ease both; }
 @keyframes screen-in { from { opacity: 0; } to { opacity: 1; } }
 
@@ -344,3 +345,28 @@ html.modal-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop, .modal-card { transition: none; }
 }
+
+/* ---------- Crux: the learnings ring ---------- */
+#crux-stage { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.crux-ring { position: absolute; inset: 0; }
+.lcard {
+  position: absolute; left: calc(50% - 450.5px); top: calc(50% - 280.7px);
+  width: 901px; height: 561.43px; will-change: transform;
+}
+.lface {
+  position: absolute; inset: 0; color: #000; font-family: var(--font-mono); font-weight: 400;
+  overflow: hidden; text-align: left;
+}
+.lface.soft { filter: blur(10px); will-change: opacity; }
+.lt { position: absolute; font-size: 72px; line-height: 72.538px; letter-spacing: -2.16px; white-space: pre; }
+.lt div { min-height: 72.538px; }
+.lb { position: absolute; font-size: 20px; line-height: 28px; white-space: normal; }
+.lb.r { text-align: right; }
+.lpill {
+  position: absolute; left: 36px; top: 27px; width: 110px; height: 62px;
+  border: 1px solid #000; border-radius: 100px; display: flex; align-items: center; justify-content: center;
+  padding: 7px 0 4px; font-size: 46px; letter-spacing: -1.38px; line-height: normal;
+}
+.lcover-a, .lcover-b { position: absolute; left: 0; right: 0; text-align: center; font-size: 112px; letter-spacing: -3.36px; line-height: normal; white-space: nowrap; }
+.lcover-a { top: 26.22px; } .lcover-b { top: 430.22px; }
+.lcover-s { position: absolute; left: 50%; transform: translateX(-50%); top: calc(50% - 15.72px); width: 584.6px; text-align: center; font-size: 24px; line-height: 32px; }

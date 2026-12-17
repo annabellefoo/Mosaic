@@ -311,6 +311,129 @@
     if (modalOpener) { try { modalOpener.focus({ preventScroll: true }); } catch (e) {} }
   }
 
+
+  /* ---------- Crux: the learnings ring (cards from the Figma "learnings" frames) ---------- */
+  function S(t, o) { return { t: t, ls: o && o.ls, size: o && o.size }; }
+  var LEARNINGS = [
+    { bg: "#ffda54", cover: true },
+    { bg: "#9bff5d", n: 1,
+      title: { x: 44, y: 27, lines: ["   CREATING ", [S("      GOOD ", { ls: -3.6 }), "WORK "], "", "", "(SHOULD)", "   TAKE ", "TIME."] },
+      body: { right: 44, y: 415.78, w: 464, align: "r", text: "Execution takes seconds. The real value likes in the act of sitting on an idea and taking the time to intentionally create something." } },
+    { bg: "#e75dff", n: 2,
+      title: { x: 46, y: 27, lines: ["   INSPIRATION            ", ["        IS ", S("ALL ", { ls: -3.6 })], "             AROUND. "] },
+      title2: { x: 36, y: 389, lines: ["JUST KEEP YOUR     ", "       EYES OPEN."] },
+      body: { x: 43, y: 252.78, w: 472, text: "Getting inspired is important. Talk to people, go outside, look at art – most importantly: stay curious." } },
+    { bg: "#49d4ff", n: 3,
+      title: { x: 170, y: 27, lines: ["BEING A GOOD     ", "       CREATIVE"] },
+      title2: { x: 12, y: 63, lines: ["", "", [" =", S(" ", { size: 33 }), "BEING A "], "    GOOD STEWARD."] },
+      body: { right: 56, y: 415.78, w: 484, align: "r", text: "AI doesn’t mean we should stop learning. In fact, creatives should still have the ability to understand their tools and have a strong foundation." } },
+    { bg: "#f89c5b", n: 4,
+      title: { x: 170, y: 27, lines: ["IT’S OKAY ", "     TO NOT"] },
+      title2: { x: 40, y: 389, lines: ["HAVE ALL"] },
+      title3: { x: 151, y: 465, lines: ["THE ANSWERS."] },
+      body: { right: 39, y: 238.78, w: 459, align: "r", text: "Figuring things out is part of the human experience. It’s only wrong if we pretend to have the right answers." } },
+    { bg: "#a9ffaf", n: 5,
+      title: { x: 36, y: 27, lines: ["      AI CAN CHURN A ", "HUNDRED SCREENS"] },
+      title2: { x: 28, y: 323, lines: ["    YET IT WILL ", "NEVER HAVE A ", "      BEATING HEART."] },
+      body: { right: 31, y: 224.78, w: 491, align: "r", text: "Above all: Value the people behind the work, the machines and the prompts." } }
+  ];
+
+  function lineNode(line) {
+    var d = document.createElement("div");
+    (Array.isArray(line) ? line : [line]).forEach(function (seg) {
+      if (typeof seg === "string") { d.appendChild(document.createTextNode(seg)); return; }
+      var sp = document.createElement("span");
+      sp.textContent = seg.t;
+      if (seg.ls != null) sp.style.letterSpacing = seg.ls + "px";
+      if (seg.size) sp.style.fontSize = seg.size + "px";
+      d.appendChild(sp);
+    });
+    return d;
+  }
+  function lblock(b) {
+    var t = el("div", "lt");
+    t.style.top = b.y + "px";
+    t.style.left = b.x + "px";
+    b.lines.forEach(function (l) { t.appendChild(lineNode(l)); });
+    return t;
+  }
+  function lface(c, soft) {
+    var f = el("div", "lface" + (soft ? " soft" : ""));
+    f.style.background = c.bg;
+    if (c.cover) {
+      f.appendChild(el("div", "lcover-a", "THE LEARNINGS"));
+      f.appendChild(el("div", "lcover-b", "OF A CREATIVE"));
+      f.appendChild(el("div", "lcover-s", "[What makes creating worthwhile?]"));
+      return f;
+    }
+    f.appendChild(el("div", "lpill", String(c.n)));
+    [c.title, c.title2, c.title3].forEach(function (b) { if (b) f.appendChild(lblock(b)); });
+    var b = el("p", "lb" + (c.body.align === "r" ? " r" : ""), esc(c.body.text));
+    b.style.top = c.body.y + "px";
+    b.style.width = c.body.w + "px";
+    if (c.body.right != null) b.style.right = c.body.right + "px"; else b.style.left = c.body.x + "px";
+    f.appendChild(b);
+    return f;
+  }
+
+  var cruxStage = document.getElementById("crux-stage");
+  var cruxRing = document.getElementById("crux-ring");
+  var lcards = [], cruxA = 0, cruxTarget = 0, cruxRaf = 0;
+  var N = LEARNINGS.length;
+  // the neighbours sit 960px to the side and 172px lower, so the cards follow a big circle
+  var STEP = 2 * Math.atan(172 / 960), RAD = 960 / Math.sin(STEP);
+
+  LEARNINGS.forEach(function (c) {
+    var card = el("div", "lcard");
+    var sharp = lface(c, false), soft = lface(c, true);
+    soft.setAttribute("aria-hidden", "true");
+    card.appendChild(sharp);
+    card.appendChild(soft);
+    cruxRing.appendChild(card);
+    lcards.push({ card: card, soft: soft });
+  });
+
+  function cruxRender() {
+    for (var i = 0; i < N; i++) {
+      var d = i - cruxA;
+      d = d - N * Math.round(d / N);            // shortest way round the ring: -3 .. 3
+      var ad = Math.abs(d), o = lcards[i];
+      if (ad > 2.3) { o.card.style.visibility = "hidden"; continue; }
+      o.card.style.visibility = "visible";
+      var th = d * STEP;
+      o.card.style.transform = "translate(" + (RAD * Math.sin(th)).toFixed(2) + "px," + (RAD * (1 - Math.cos(th))).toFixed(2) + "px)";
+      var t = Math.min(1, ad); t = t * t * (3 - 2 * t);
+      o.soft.style.opacity = t.toFixed(3);
+      o.card.style.zIndex = String(10 - Math.round(ad * 2));
+    }
+  }
+  function cruxGo(dir) {
+    cruxTarget += dir;
+    var from = cruxA, to = cruxTarget, t0 = performance.now();
+    var dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1000;
+    cancelAnimationFrame(cruxRaf);
+    (function frame(now) {
+      var p = dur ? Math.min(1, (now - t0) / dur) : 1;
+      var e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;   // ease in-out
+      cruxA = from + (to - from) * e;
+      cruxRender();
+      if (p < 1) cruxRaf = requestAnimationFrame(frame);
+      else { cruxA = cruxTarget = ((to % N) + N) % N; cruxRender(); }
+    })(t0);
+  }
+  function cruxReset() {
+    cancelAnimationFrame(cruxRaf);
+    cruxA = cruxTarget = 0;
+    cruxRender();
+  }
+  cruxStage.addEventListener("click", function () { cruxGo(1); });
+  window.addEventListener("keydown", function (e) {
+    if (body.dataset.screen !== "crux" || (modalEl && !modalEl.hidden)) return;
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "Enter") { e.preventDefault(); cruxGo(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); cruxGo(-1); }
+  });
+  cruxRender();
+
   /* ---------- Scaling: every screen is designed at 1920px wide ---------- */
   var root = document.documentElement;
   function fit() {
@@ -439,6 +562,9 @@
       // every refresh, and the top-left logo, starts the typing intro
       show("loader");
       resetLoader();
+    } else if (h === "crux") {
+      cruxReset();
+      show("crux");
     } else if (h === "terminal" || h === "terminal/cards") {
       setView(h === "terminal/cards" ? "cards" : (tstage.dataset.view || "timeline"));
       show("terminal");
