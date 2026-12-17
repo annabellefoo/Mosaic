@@ -373,7 +373,17 @@
     b.style.width = c.body.w + "px";
     if (c.body.right != null) b.style.right = c.body.right + "px"; else b.style.left = c.body.x + "px";
     f.appendChild(b);
+    tagWords(f);
     return f;
+  }
+  // every line / badge / paragraph on a card is a "word" that animates in (staggered)
+  function tagWords(f) {
+    var i = 0;
+    f.querySelectorAll(".lt > div, .lb, .lpill, .lcover-a, .lcover-b, .lcover-s").forEach(function (n) {
+      if (!n.textContent.trim()) return;
+      n.classList.add("w");
+      n.style.setProperty("--i", i++);
+    });
   }
 
   var cruxStage = document.getElementById("crux-stage");
@@ -390,7 +400,7 @@
     card.appendChild(sharp);
     card.appendChild(soft);
     cruxRing.appendChild(card);
-    lcards.push({ card: card, soft: soft });
+    lcards.push({ card: card, soft: soft, sharp: sharp });
   });
 
   var cruxIntro = null;   // null = finished; otherwise {t0}
@@ -425,6 +435,8 @@
   function cruxPlayIntro() {
     cancelAnimationFrame(cruxRaf);
     cruxA = cruxTarget = 0;
+    lcards.forEach(function (o) { o.sharp.classList.remove("play"); });
+    cruxWords(0, 1250);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { cruxIntro = null; cruxRender(); return; }
     cruxIntro = { t0: performance.now() };
     (function frame(now) {
@@ -433,8 +445,16 @@
       else { cruxIntro = null; cruxRender(); }
     })(cruxIntro.t0);
   }
+  function cruxWords(i, delay) {
+    var s = lcards[i].sharp;
+    s.classList.remove("play");
+    void s.offsetWidth;                         // restart the animation
+    s.style.setProperty("--d", delay + "ms");
+    s.classList.add("play");
+  }
   function cruxGo(dir) {
     cruxTarget += dir;
+    cruxWords(((cruxTarget % N) + N) % N, 520);
     var from = cruxA, to = cruxTarget, t0 = performance.now();
     var dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1000;
     cancelAnimationFrame(cruxRaf);
