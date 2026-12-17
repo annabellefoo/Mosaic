@@ -18,3 +18,8 @@ WELCOME SCREEN TILES  (the ring of rounded squares)
   tile-01.png ... tile-18.png   (PNG, so the rounded corners stay transparent)
   Export each tile frame from the "1" screen, going clockwise starting from the tile just left of the top.
   Keep the names exactly as written, including lowercase.
+
+Project modal images (optional, one set per project; they show a grey placeholder until added):
+  modal-<project>-hero.jpg        800 x 280 header image
+  modal-<project>-1.jpg, -2.jpg   ... in reading order (top to bottom, left then right)
+  projects: armadillo, ethical, shaver, eightcap, spotlight, nissan, kwench, helium

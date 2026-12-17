@@ -152,10 +152,164 @@
     img.onerror = function () { img.remove(); };
     img.src = p.img;
     c.firstChild.appendChild(img);
+    if (window.MODALS && window.MODALS[p.id]) {
+      c.addEventListener("click", function () { openModal(p.id, c); });
+    } else {
+      c.classList.add("no-modal");
+    }
     cv.appendChild(c);
   }
   ROW1.forEach(function (id, i) { card(byId[id], R1X + i * (W + GAP), R1Y); });
   ROW2.forEach(function (id, i) { card(byId[id], R2X + i * (W + GAP), R2Y); });
+
+
+  /* ---------- Project modals (content from modals.js) ---------- */
+  var modalEl = null, modalScroll = null, modalCloseBtn = null, modalOpener = null;
+
+  function mImg(id, n, cls) {
+    var d = el("div", "m-img " + cls);
+    var img = new Image();
+    img.alt = "";
+    img.decoding = "async";
+    img.onload = function () { d.classList.add("has-img"); };
+    img.onerror = function () { img.remove(); };
+    img.src = "images/modal-" + id + "-" + n + ".jpg";
+    d.appendChild(img);
+    return d;
+  }
+  function mParas(list, cls) {
+    var box = el("div", cls || "m-paras");
+    (Array.isArray(list) ? list : [list]).forEach(function (t) { box.appendChild(el("p", null, esc(t))); });
+    return box;
+  }
+  function mSection(s) {
+    var d = el("div", "m-sec");
+    d.appendChild(el("p", "m-label", esc(s.label)));
+    d.appendChild(mParas(s.paras, "m-paras" + (s.tight ? " tight" : "")));
+    return d;
+  }
+
+  function buildModal(id) {
+    var m = window.MODALS[id], n = 0;
+    function next() { return ++n; }
+    var root = el("div", "m-body");
+
+    var head = el("div", "m-head");
+    var h2 = el("div", "m-heading");
+    h2.style.gap = m.hg + "px";
+    h2.appendChild(el("p", "m-eyebrow", esc(m.eyebrow)));
+    h2.appendChild(el("h2", "m-title", esc(m.title)));
+    head.appendChild(h2);
+    var meta = el("div", "m-meta");
+    meta.innerHTML =
+      '<div><p class="m-k">Role</p><p class="m-role cat-' + m.role.cat + '"><span class="dot"></span>' + esc(m.role.label) + "</p></div>" +
+      '<div><p class="m-k">Timeline</p><p class="m-time">' + esc(m.timeline) + "</p></div>";
+    head.appendChild(meta);
+    root.appendChild(head);
+
+    var col = el("div", "m-col");
+    function render(b, host) {
+      if (b.t === "text") {
+        var g = el("div", "m-textgroup");
+        b.sections.forEach(function (s) { g.appendChild(mSection(s)); });
+        host.appendChild(g);
+      } else if (b.t === "sec") {
+        host.appendChild(mSection(b));
+      } else if (b.t === "img") {
+        host.appendChild(mImg(id, next(), "full h" + b.h));
+      } else if (b.t === "ci") {
+        var w = el("div", "m-ci");
+        w.appendChild(mImg(id, next(), "full h" + b.h));
+        w.appendChild(mParas(b.cap, "m-cap"));
+        host.appendChild(w);
+      } else if (b.t === "p") {
+        var p = mParas(b.text, "m-cap loose");
+        p.style.maxWidth = (b.w || 736) + "px";
+        host.appendChild(p);
+      } else if (b.t === "row") {
+        var r = el("div", "m-row");
+        r.appendChild(mImg(id, next(), "half h574"));
+        var c2 = el("div", "m-rcol");
+        c2.appendChild(mImg(id, next(), "half h356"));
+        var cap = mParas(b.cap, "m-cap" + (b.align === "end" ? " end" : ""));
+        c2.appendChild(cap);
+        r.appendChild(c2);
+        host.appendChild(r);
+      } else if (b.t === "pair") {
+        var w2 = el("div", "m-pairwrap");
+        var pr = el("div", "m-pair");
+        pr.appendChild(mImg(id, next(), "half h" + b.h));
+        pr.appendChild(mImg(id, next(), "half h" + b.h));
+        w2.appendChild(pr);
+        if (b.cap) w2.appendChild(mParas(b.cap, "m-cap"));
+        host.appendChild(w2);
+      } else if (b.t === "group") {
+        var gr = el("div", "m-group");
+        b.items.forEach(function (it) { render(it, gr); });
+        host.appendChild(gr);
+      }
+    }
+    m.blocks.forEach(function (b) { render(b, col); });
+    root.appendChild(col);
+    return root;
+  }
+
+  function ensureModal() {
+    if (modalEl) return;
+    modalEl = el("div", "modal");
+    modalEl.setAttribute("role", "dialog");
+    modalEl.setAttribute("aria-modal", "true");
+    modalEl.hidden = true;
+    modalEl.innerHTML =
+      '<div class="modal-backdrop"></div>' +
+      '<div class="modal-frame"><div class="modal-card">' +
+      '<div class="modal-scroll"><div class="m-hero"></div><div class="m-content"></div></div>' +
+      '<button class="modal-close" type="button" aria-label="Close">' +
+      '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg>' +
+      "</button></div></div>";
+    document.body.appendChild(modalEl);
+    modalScroll = modalEl.querySelector(".modal-scroll");
+    modalCloseBtn = modalEl.querySelector(".modal-close");
+    modalEl.querySelector(".modal-backdrop").addEventListener("click", closeModal);
+    modalCloseBtn.addEventListener("click", closeModal);
+    window.addEventListener("keydown", function (e) {
+      if (!modalEl.hidden && e.key === "Escape") { e.preventDefault(); closeModal(); }
+    });
+  }
+
+  function openModal(id, opener) {
+    ensureModal();
+    var m = window.MODALS[id];
+    var hero = modalEl.querySelector(".m-hero");
+    hero.innerHTML = "";
+    var hi = new Image();
+    hi.alt = "";
+    hi.onload = function () { hero.classList.add("has-img"); };
+    hi.onerror = function () { hi.remove(); };
+    hi.src = "images/modal-" + id + "-hero.jpg";
+    hero.classList.remove("has-img");
+    hero.appendChild(hi);
+    var content = modalEl.querySelector(".m-content");
+    content.innerHTML = "";
+    content.appendChild(buildModal(id));
+    modalEl.setAttribute("aria-label", m.title);
+    modalScroll.scrollTop = 0;
+    modalOpener = opener || null;
+    modalEl.hidden = false;
+    document.documentElement.classList.add("modal-open");
+    void modalEl.offsetWidth;
+    modalEl.classList.add("show");
+    modalCloseBtn.focus({ preventScroll: true });
+  }
+
+  function closeModal() {
+    if (!modalEl || modalEl.hidden) return;
+    modalEl.classList.remove("show");
+    document.documentElement.classList.remove("modal-open");
+    var done = function () { modalEl.hidden = true; };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) done(); else setTimeout(done, 220);
+    if (modalOpener) { try { modalOpener.focus({ preventScroll: true }); } catch (e) {} }
+  }
 
   /* ---------- Scaling: every screen is designed at 1920px wide ---------- */
   var root = document.documentElement;
