@@ -51,6 +51,7 @@
     var pos = -10 + 20 * i;
     var n = el("div", "tile" + (t.yellow ? " yellow" : ""));
     n.style.setProperty("--pos", pos);
+    n.style.setProperty("--i", i);
     n.style.setProperty("--rot", t.rot);
     n.style.setProperty("--s", t.s);
     n.appendChild(el("div", "mint"));
@@ -623,6 +624,10 @@
       setView(b.dataset.view);
     });
   });
+
+  // entrance-animation order for the timeline bars and the cards
+  document.querySelectorAll(".bar").forEach(function (n, i) { n.style.setProperty("--i", i); });
+  document.querySelectorAll(".card").forEach(function (n, i) { n.style.setProperty("--i", i); });
 
   setView("timeline");
   route();

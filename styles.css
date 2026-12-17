@@ -382,3 +382,37 @@ html.modal-open { overflow: hidden; }
   to   { opacity: 1; translate: 0 0;    filter: blur(0); }
 }
 @media (prefers-reduced-motion: reduce) { .lface:not(.soft) .w { opacity: 1; } .lface.play .w { animation: none; } }
+
+/* ---------- Entrance animations: things ease in when Canvas / Craft open ---------- */
+@keyframes rise   { from { opacity: 0; translate: 0 36px; filter: blur(8px); } to { opacity: 1; translate: 0 0; filter: blur(0); } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tilein { from { opacity: 0; scale: .7; filter: blur(10px); } to { opacity: 1; scale: 1; filter: blur(0); } }
+@keyframes slidein{ from { opacity: 0; translate: -36px 0; } to { opacity: 1; translate: 0 0; } }
+@keyframes ringin { from { rotate: -28deg; } to { rotate: 0deg; } }
+@keyframes growx  { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes cardin { from { opacity: 0; translate: 0 56px; scale: .94; filter: blur(8px); } to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); } }
+
+/* Canvas */
+.ring { animation: ring-spin 30s linear infinite, ringin 2.4s cubic-bezier(.16, .84, .3, 1) both; }
+.tile { animation: tilein 1.1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--i, 0) * 55ms); }
+.welcome h1 { animation: rise 1.1s cubic-bezier(.2, .8, .2, 1) both .45s; }
+.welcome p  { animation: rise 1.1s cubic-bezier(.2, .8, .2, 1) both .75s; }
+.welcome .cta { animation: rise 1.1s cubic-bezier(.2, .8, .2, 1) both 1.05s; }
+
+/* Craft */
+.terminal-intro h2 { animation: rise 1s cubic-bezier(.2, .8, .2, 1) both .15s; }
+.terminal-intro p  { animation: rise 1s cubic-bezier(.2, .8, .2, 1) both .4s; }
+.terminal-intro .legend { animation: rise 1s cubic-bezier(.2, .8, .2, 1) both .65s; }
+#terminal-stage[data-view="timeline"] .gridline,
+#terminal-stage[data-view="timeline"] .month,
+#terminal-stage[data-view="timeline"] .year { animation: fadein 1.2s ease both .5s; }
+#terminal-stage[data-view="timeline"] .axis { transform-origin: 0 50%; animation: growx 1.3s cubic-bezier(.3, .7, .2, 1) both .4s; }
+#terminal-stage[data-view="timeline"] .bar { animation: slidein .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.8s + var(--i, 0) * 80ms); }
+#terminal-stage[data-view="cards"] .links { animation: fadein 1.4s ease both 1s; }
+#terminal-stage[data-view="cards"] .card { animation: cardin .95s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * 90ms); }
+@media (prefers-reduced-motion: reduce) {
+  .ring { animation: ring-spin 30s linear infinite; }
+  .tile, .welcome h1, .welcome p, .welcome .cta, .terminal-intro h2, .terminal-intro p, .terminal-intro .legend,
+  #terminal-stage .gridline, #terminal-stage .month, #terminal-stage .year, #terminal-stage .axis, #terminal-stage .bar,
+  #terminal-stage .links, #terminal-stage .card { animation: none !important; }
+}
